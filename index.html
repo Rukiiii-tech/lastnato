@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- CRUCIAL FOR MOBILE ADAPTIVENESS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Icon Placeholder (Using URL fallback) -->
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>LiteraFun | Learn to Read, The Fun Way</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and our custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Yellowish-Orange Theme
+                        'primary': '#F59E0B', // Amber-500
+                        'primary-dark': '#D97706', // Amber-700 for bold text/accents
+                        'accent': '#EF4444', // Red-500 (for contrast/pop)
+                        'header-bg': '#FFFAE7', // Soft yellow-orange for header
+                        'footer-bg': '#FEF3C7', // Amber-100 for the footer background
+                    },
+                    fontFamily: {
+                        // Inter is a modern and readable font
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                },
+            }
+        }
+
+        // --- Content Strings for Information Modals ---
+        const privacyPolicyContent = `
+            <p class="font-bold text-lg text-primary-dark">Effective Date: October 25, 2025</p>
+            <p>LiteraFun is committed to protecting the privacy of your child's personal information. This policy outlines how we collect, use, and protect data related to app usage and performance. We do not collect personally identifiable information from children under 13 without verifiable parental consent.</p>
+            <h4 class="text-xl font-bold mt-4 text-primary-dark">Information We Collect</h4>
+            <p>We primarily collect anonymous performance data, such as game scores, time spent on activities, and progress tracking, to personalize the learning experience and improve the app. This data is not linked to any specific child's identity.</p>
+            <p>If a parent creates an account, we collect an email address for contact and account management purposes only.</p>
+            <h4 class="text-xl font-bold mt-4 text-primary-dark">Data Security</h4>
+            <p>All data is stored securely and we implement strict security measures to prevent unauthorized access. We comply fully with all applicable data privacy regulations.</p>
+        `;
+
+        const termsOfServiceContent = `
+            <p class="font-bold text-lg text-primary-dark">Last Updated: October 25, 2025</p>
+            <p>Welcome to LiteraFun! By accessing or using our mobile application, you agree to comply with and be bound by these Terms of Service.</p>
+            <h4 class="text-xl font-bold mt-4 text-primary-dark">License to Use App</h4>
+            <p>We grant you a limited, non-exclusive, non-transferable license to download and use the app solely for your child’s personal, non-commercial educational purposes.</p>
+            <h4 class="text-xl font-bold mt-4 text-primary-dark">Intellectual Property</h4>
+            <p>All content, including text, graphics, games, and code, is the property of LiteraFun and protected by copyright law. You may not reproduce, distribute, or create derivative works without our express written permission.</p>
+        `;
+
+        // FIXED: Reverted mailto links to distinct, professional email addresses.
+        const contactSupportContent = `
+            <p class="font-bold text-lg text-primary-dark">Need Help? We're Here!</p>
+            <p>If you encounter any issues, have questions, or require technical support, please reach out to us. We aim to respond to all support inquiries within 48 hours.</p>
+            
+            <h4 class="text-xl font-bold mt-4 text-primary-dark">Support Contact Information</h4>
+            <ul class="list-disc list-inside space-y-2 ml-4">
+                <li><strong>Email Support:</strong> <a href="mailto:support@literafun.com" class="text-accent font-semibold hover:underline">support@literafun.com</a></li>
+                <li><strong>Technical Issues:</strong> Please include your device model and app version in your email for faster resolution.</li>
+            </ul>
+            
+            <h4 class="text-xl font-bold mt-6 text-primary-dark border-t pt-4 border-gray-200">Connect with the Development Team</h4>
+            <p>For non-support inquiries such as partnership proposals, feature suggestions, or academic research collaboration, you can reach our core development team here:</p>
+            <ul class="list-disc list-inside space-y-2 ml-4 mt-2">
+                <li><strong>Developer Email:</strong> <a href="mailto:devs@literafun.com" class="text-accent font-semibold hover:underline">devs@literafun.com</a></li>
+                <li><strong>Research/Partnerships:</strong> <a href="mailto:research@literafun.com" class="text-accent font-semibold hover:underline">research@literafun.com</a></li>
+            </ul>
+
+            <div class="bg-amber-100 p-3 rounded-lg border border-primary/50 mt-6">
+                <p class="text-sm text-primary-dark italic">Note: For faster assistance, please check our "Getting Started" guide above before contacting support. Please use the appropriate email address for your inquiry.</p>
+            </div>
+        `;
+
+        // --- JavaScript for Image Modal (Lightbox) ---
+        window.openModal = function(imageSrc) {
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImageContent');
+            
+            modalImage.src = imageSrc;
+            
+            // Show modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        window.closeModal = function() {
+            const modal = document.getElementById('imageModal');
+            
+            // Hide modal
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = ''; 
+        }
+        
+        // --- JavaScript for Info Modals (Privacy/Terms/Contact) ---
+        window.openInfoModal = function(title, content) {
+            const modal = document.getElementById('infoModal');
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalContent').innerHTML = content;
+            
+            // Show modal
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.classList.add('opacity-100');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        window.closeInfoModal = function() {
+            const modal = document.getElementById('infoModal');
+            
+            // Hide modal
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = ''; 
+        }
+    </script>
+    <style>
+        /* Custom styles for the app image container to create a mockup effect */
+        .app-mockup {
+            border: 8px solid #F59E0B; /* Primary color border */
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #D97706; /* Amber 700 */
+            overflow: hidden; /* Crucial for clipping image to rounded corners */
+            padding: 0; /* Ensures the image fills the container completely */
+        }
+    </style>
+</head>
+<body class="font-sans bg-amber-50 text-gray-800 antialiased">
+
+    <!-- Header / Navigation - BIGGER AND MORE AESTHETIC -->
+    <header class="bg-header-bg shadow-xl sticky top-0 z-10 transition-all duration-300 border-b-2 border-primary/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-4">
+                <!-- Logo: Uses placeholder image -->
+                <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-black text-2xl shadow-lg ring-4 ring-primary/20">
+                    <!-- REPLACED local file path with URL placeholder -->
+                    <img src="logo.png" alt="LiteraFun Logo" class="w-full h-full object-cover rounded-full" onerror="this.onerror=null; this.src='https://placehold.co/40x40/D97706/FFFFFF?text=L'">
+                </div>
+                <!-- Title: Larger text, primary-dark color for pop -->
+                <span class="text-3xl sm:text-4xl font-black text-primary-dark tracking-tighter">
+                    LiteraFun
+                </span>
+            </a>
+            
+            <!-- Download Button: Larger padding, stronger shadow, bold text. Made size smaller for mobile header. -->
+            <a href="https://drive.google.com/file/d/1D9J5frmxF43yJZAdkBmYHQlyd2vCrZ3Q/view?usp=drive_link" 
+                target="_blank" 
+                rel="noopener noreferrer" 
+                class="px-4 py-2 sm:px-6 sm:py-3.5 bg-accent text-white rounded-xl font-bold text-base sm:text-lg hover:bg-red-600 transition duration-300 shadow-xl transform hover:scale-[1.05] tracking-wide">
+                Get App
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="pt-16 pb-24 lg:pt-24 lg:pb-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+                <div class="text-center lg:text-left">
+                    <span class="inline-block bg-accent/20 text-accent text-base sm:text-lg font-bold px-4 py-1 rounded-full mb-4 shadow-sm">
+                        For Grade 1 Parents!
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-6 text-gray-900">
+                        The Fun Path to <span class="text-primary block lg:inline">Literacy Skills.</span>
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-gray-600 mb-10 max-w-lg lg:max-w-none mx-auto lg:mx-0">
+                        <span class="font-bold text-gray-900">LiteraFun</span> is a fun and interactive e-learning mobile application designed to help your child build strong literacy skills right at home. We make learning joyful and exciting through engaging games and activities.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                        <a href="https://drive.google.com/file/d/1D9J5frmxF43yJZAdkBmYHQlyd2vCrZ3Q/view?usp=drive_link" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="flex items-center justify-center space-x-2 bg-primary text-white px-8 py-3 rounded-xl shadow-lg hover:bg-amber-600 transition duration-300 transform hover:scale-[1.02] font-bold text-lg 
+                            w-full sm:w-auto"> <!-- Added w-full for better mobile touch target -->
+                            Download Now & Start Learning
+                        </a>
+                    </div>
+                </div>
+
+                <!-- App Mockup Image Right (Landscape) - NOW VISIBLE ON ALL SCREENS -->
+                <!-- The classes 'hidden lg:flex' were removed to ensure it displays on mobile -->
+                <div class="mt-10 lg:mt-0 flex justify-center">
+                    <div class="app-mockup rounded-2xl w-full max-w-2xl aspect-video shadow-2xl cursor-pointer hover:shadow-primary/50 transition duration-300">
+                        <!-- REPLACED local file path with URL placeholder -->
+                        <img src="litera.jpg" 
+                            alt="LiteraFun App Screenshot showing an interactive learning screen." 
+                            class="w-full h-full object-cover rounded-2xl" 
+                            onclick="openModal(this.src)"
+                            onerror="this.onerror=null; this.src='https://placehold.co/1024x576/F59E0B/FFFFFF?text=LiteraFun+App+Screenshot+Loading+Error'">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Guides/Features Section for Parents (Responsive grid that stacks on mobile) -->
+    <section class="bg-white py-20 md:py-32 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4">
+                    Your Guides as a LiteraFun Parent 📘
+                </h2>
+                <p class="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto">
+                    Here's everything you need to know to ensure a smooth, enjoyable, and effective learning experience for your child.
+                </p>
+            </div>
+
+            <!-- Grid collapses to a single column on extra small screens, then 2 columns on medium, then 3 columns on large -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+                
+                <div class="bg-gray-50 p-6 rounded-xl shadow-lg border-t-4 border-primary hover:shadow-2xl transition duration-300">
+                    <div class="text-4xl text-primary mb-4">💡</div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-3">What is LiteraFun?</h3>
+                    <p class="text-gray-600">
+                        <span class="font-semibold text-gray-800">LiteraFun</span> is a fun and interactive e-learning mobile application designed to help your child build strong literacy skills even at home. Its goal is to make learning joyful and exciting through games and activities.
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-xl shadow-lg border-t-4 border-accent hover:shadow-2xl transition duration-300">
+                    <div class="text-4xl text-accent mb-4">⚙️</div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Getting Started</h3>
+                    <p class="text-gray-600">
+                        To ensure the best experience, please check the following:
+                        <ul class="list-disc list-inside mt-2 space-y-1 ml-4">
+                            <li><span class="font-semibold">Device Requirements:</span> 4GB RAM or higher.</li>
+                            <li><span class="font-semibold">Connection:</span> Stable internet connection is required for downloading the app and accessing content.</li>
+                        </ul>
+                    </p>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-xl shadow-lg border-t-4 border-primary hover:shadow-2xl transition duration-300">
+                    <div class="text-4xl text-primary mb-4">🌟</div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-3">Why Your Support Matters</h3>
+                    <p class="text-gray-600">
+                        Children learns best when parents are involved. Your **encouragement**, **patience**, and **praise** help build your child's confidence and foster a lifelong love for learning. Be their supportive learning partner!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer - THEMED -->
+    <footer class="bg-footer-bg py-10 border-t-4 border-primary/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-primary-dark">
+            <!-- Footer Title/Logo for emphasis -->
+            <div class="text-3xl font-black text-primary mb-3">LiteraFun</div>
+            
+            <p class="text-base text-gray-600">&copy; 2025 LiteraFun. All rights reserved. Made for young learners with big dreams.</p>
+            
+            <!-- Links using themed hover color and new onclick events -->
+            <div class="mt-4 text-sm space-x-3 sm:text-md sm:space-x-6 font-semibold flex justify-center flex-wrap gap-y-2">
+                <a href="#" onclick="openInfoModal('Privacy Policy', privacyPolicyContent)" class="hover:text-accent transition duration-200">Privacy Policy</a>
+                <a href="#" onclick="openInfoModal('Terms of Service', termsOfServiceContent)" class="hover:text-accent transition duration-200 ">Terms of Service</a>
+                <a href="#" onclick="openInfoModal('Contact Support', contactSupportContent)" class="hover:text-accent transition duration-200 ">Contact Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Image Modal/Lightbox - Fixed, hidden by default -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 transition-opacity duration-300 opacity-0 pointer-events-none p-4" onclick="closeModal()">
+        <div class="max-w-6xl w-full max-h-[90vh] relative" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button onclick="closeModal()" class="absolute top-2 right-2 text-white text-3xl font-light p-2 leading-none hover:text-accent transition duration-200 focus:outline-none bg-black/50 rounded-full w-8 h-8 flex items-center justify-center sm:w-10 sm:h-10 sm:text-4xl">
+                &times;
+            </button>
+            <!-- Image Content -->
+            <img id="modalImageContent" src="" alt="Enlarged App Screenshot" class="w-full h-auto object-contain rounded-xl max-h-full shadow-2xl" />
+        </div>
+    </div>
+
+    <!-- Info Modal (for Privacy, Terms, Contact) - Fixed, hidden by default -->
+    <div id="infoModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 transition-opacity duration-300 opacity-0 pointer-events-none p-4" onclick="closeInfoModal()">
+        <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-6 border-b border-gray-200 flex justify-between items-center bg-header-bg rounded-t-2xl sticky top-0 z-10">
+                <h2 id="infoModalTitle" class="text-xl sm:text-3xl font-extrabold text-primary-dark"></h2>
+                <!-- Close Button -->
+                <button onclick="closeInfoModal()" class="text-gray-500 hover:text-accent transition duration-200 focus:outline-none text-2xl sm:text-3xl leading-none p-1">
+                    &times;
+                </button>
+            </div>
+            
+            <!-- Modal Body Content -->
+            <div id="infoModalContent" class="p-4 sm:p-6 text-gray-700 space-y-4">
+                <!-- Content will be injected here -->
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
